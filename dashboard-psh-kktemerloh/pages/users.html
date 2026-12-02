@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pengurusan Pengguna — PSH KK Temerloh</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.45);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      padding: 32px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+      position: relative;
+    }
+    .modal h3 { font-size: 18px; font-weight: 800; color: #1a3a5c; margin-bottom: 20px; }
+    .modal-close {
+      position: absolute;
+      top: 16px; right: 18px;
+      font-size: 22px;
+      cursor: pointer;
+      color: #aab;
+      line-height: 1;
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+    .form-col label { font-size: 13px; font-weight: 600; display: block; margin-bottom: 5px; }
+    .form-col input,
+    .form-col select { width: 100%; padding: 9px 12px; border: 1.5px solid #e0e6ed; border-radius: 8px; font-size: 13.5px; }
+    .btn-save { padding: 10px 24px; background: #1a5276; color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .btn-cancel { padding: 10px 20px; background: #f0f4f8; color: #566573; border: 1.5px solid #e0e6ed; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; margin-left: 8px; }
+  </style>
+</head>
+<body>
+
+<!-- Toast Container -->
+<div id="toastContainer" class="toast-container"></div>
+
+<div class="app-wrapper">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="logo-icon">🎓</div>
+      <div class="brand-text">
+        <h2>Unit PSH</h2>
+        <span>KK Temerloh</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">UTAMA</div>
+      <div class="nav-item" onclick="window.location.href='../index.html'"><span class="nav-icon">🏠</span><span>Dashboard</span></div>
+      <div class="nav-section-title">PENGURUSAN</div>
+      <div class="nav-item" onclick="window.location.href='../index.html'"><span class="nav-icon">👨‍🎓</span><span>Pelajar</span></div>
+      <div class="nav-item" onclick="window.location.href='../index.html'"><span class="nav-icon">📚</span><span>Kursus & Program</span></div>
+      <div class="nav-item" onclick="window.location.href='../index.html'"><span class="nav-icon">📝</span><span>Pendaftaran</span></div>
+      <div class="nav-item" onclick="window.location.href='../index.html'"><span class="nav-icon">💰</span><span>Bayaran & Yuran</span></div>
+      <div class="nav-section-title">JADUAL & LAPORAN</div>
+      <div class="nav-item" onclick="window.location.href='../index.html'"><span class="nav-icon">📅</span><span>Jadual Kelas</span></div>
+      <div class="nav-item" onclick="window.location.href='../index.html'"><span class="nav-icon">📊</span><span>Laporan & Analitik</span></div>
+      <div class="nav-section-title">SISTEM</div>
+      <div class="nav-item active"><span class="nav-icon">👤</span><span>Pengurusan Pengguna</span></div>
+      <div class="nav-item" onclick="window.location.href='../index.html'"><span class="nav-icon">⚙️</span><span>Tetapan</span></div>
+    </nav>
+    <div class="sidebar-footer">v1.0.0 &copy; 2024 PSH KKT</div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1>Pengurusan Pengguna</h1>
+        <p>Urus akaun dan peranan pengguna sistem PSH.</p>
+      </div>
+      <div class="topbar-right">
+        <div class="btn-icon">🔔<span class="badge-notif">3</span></div>
+        <div class="user-info">
+          <div class="user-avatar">A</div>
+          <div>
+            <div class="user-name">Ahmad Faizal</div>
+            <div class="user-role">Pentadbir</div>
+          </div>
+        </div>
+        <div class="btn-icon" title="Log Keluar" onclick="if(confirm('Log keluar?')){ sessionStorage.removeItem('psh_user'); window.location.href='../login.html'; }">🚪</div>
+      </div>
+    </header>
+
+    <main class="page-content">
+
+      <!-- KPI -->
+      <div class="kpi-grid" style="grid-template-columns: repeat(4,1fr); margin-bottom:24px;">
+        <div class="kpi-card blue"><div class="kpi-icon">👥</div><div class="kpi-info"><div class="kpi-label">Jumlah Pengguna</div><div class="kpi-value">12</div><div class="kpi-change">Semua peranan</div></div></div>
+        <div class="kpi-card green"><div class="kpi-icon">🛡️</div><div class="kpi-info"><div class="kpi-label">Pentadbir</div><div class="kpi-value">2</div><div class="kpi-change">Akses penuh</div></div></div>
+        <div class="kpi-card orange"><div class="kpi-icon">🧑‍💼</div><div class="kpi-info"><div class="kpi-label">Staf PSH</div><div class="kpi-value">5</div><div class="kpi-change">Akses operasi</div></div></div>
+        <div class="kpi-card red"><div class="kpi-icon">🧑‍🏫</div><div class="kpi-info"><div class="kpi-label">Pensyarah</div><div class="kpi-value">5</div><div class="kpi-change">Akses terhad</div></div></div>
+      </div>
+
+      <!-- Senarai Pengguna -->
+      <div class="card">
+        <div class="card-header">
+          <h3>👤 Senarai Pengguna Sistem</h3>
+          <button class="btn-primary" onclick="openModal()">+ Tambah Pengguna</button>
+        </div>
+        <div class="card-body" style="padding:0">
+          <div style="padding:14px 22px; background:#fafbfc; border-bottom:1px solid #e0e6ed; display:flex; gap:12px;">
+            <input type="text" id="searchInput" placeholder="🔍  Cari nama / nama pengguna..." oninput="filterTable()" style="flex:1; padding:9px 14px; border:1.5px solid #e0e6ed; border-radius:8px; font-size:13.5px;" />
+            <select id="filterRole" onchange="filterTable()" style="padding:9px 14px; border:1.5px solid #e0e6ed; border-radius:8px; font-size:13.5px; color:#566573;">
+              <option value="">Semua Peranan</option>
+              <option value="Pentadbir">Pentadbir</option>
+              <option value="Staf PSH">Staf PSH</option>
+              <option value="Pensyarah">Pensyarah</option>
+            </select>
+          </div>
+          <div class="table-wrapper">
+            <table id="usersTable">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Nama Penuh</th>
+                  <th>Nama Pengguna</th>
+                  <th>Peranan</th>
+                  <th>E-mel</th>
+                  <th>Tarikh Cipta</th>
+                  <th>Status</th>
+                  <th>Tindakan</th>
+                </tr>
+              </thead>
+              <tbody id="usersBody">
+                <!-- Data diisi oleh JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Log Aktiviti -->
+      <div class="card" style="margin-top:24px;">
+        <div class="card-header">
+          <h3>📋 Log Aktiviti Terkini</h3>
+          <span class="card-action">Lihat Semua Log</span>
+        </div>
+        <div class="card-body" style="padding:0">
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Masa</th>
+                  <th>Pengguna</th>
+                  <th>Tindakan</th>
+                  <th>Modul</th>
+                  <th>IP</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="color:#7f8c8d; font-size:12px;">01 Dis 2024, 08:02</td>
+                  <td><strong>admin</strong></td>
+                  <td><span class="badge badge-success">Log Masuk</span></td>
+                  <td>Sistem</td>
+                  <td style="font-size:12px; color:#7f8c8d;">192.168.1.5</td>
+                </tr>
+                <tr>
+                  <td style="color:#7f8c8d; font-size:12px;">30 Nov 2024, 16:45</td>
+                  <td><strong>srahimah</strong></td>
+                  <td><span class="badge badge-info">Tambah Rekod</span></td>
+                  <td>Pelajar</td>
+                  <td style="font-size:12px; color:#7f8c8d;">192.168.1.8</td>
+                </tr>
+                <tr>
+                  <td style="color:#7f8c8d; font-size:12px;">30 Nov 2024, 14:20</td>
+                  <td><strong>admin</strong></td>
+                  <td><span class="badge badge-warning">Kemaskini</span></td>
+                  <td>Kursus</td>
+                  <td style="font-size:12px; color:#7f8c8d;">192.168.1.5</td>
+                </tr>
+                <tr>
+                  <td style="color:#7f8c8d; font-size:12px;">29 Nov 2024, 11:10</td>
+                  <td><strong>azulkifli</strong></td>
+                  <td><span class="badge badge-success">Log Masuk</span></td>
+                  <td>Sistem</td>
+                  <td style="font-size:12px; color:#7f8c8d;">192.168.1.12</td>
+                </tr>
+                <tr>
+                  <td style="color:#7f8c8d; font-size:12px;">28 Nov 2024, 09:55</td>
+                  <td><strong>srahimah</strong></td>
+                  <td><span class="badge badge-danger">Padam Rekod</span></td>
+                  <td>Bayaran</td>
+                  <td style="font-size:12px; color:#7f8c8d;">192.168.1.8</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Modal Tambah Pengguna -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <span class="modal-close" onclick="closeModal()">✕</span>
+    <h3>➕ Tambah Pengguna Baharu</h3>
+    <form onsubmit="addUser(event)">
+      <div class="form-row">
+        <div class="form-col">
+          <label>Nama Penuh *</label>
+          <input type="text" id="newName" required placeholder="Nama penuh" />
+        </div>
+        <div class="form-col">
+          <label>Nama Pengguna *</label>
+          <input type="text" id="newUsername" required placeholder="login username" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-col">
+          <label>Peranan *</label>
+          <select id="newRole" required>
+            <option value="">-- Pilih --</option>
+            <option>Pentadbir</option>
+            <option>Staf PSH</option>
+            <option>Pensyarah</option>
+          </select>
+        </div>
+        <div class="form-col">
+          <label>E-mel</label>
+          <input type="email" id="newEmail" placeholder="contoh@kktemerloh.edu.my" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-col">
+          <label>Kata Laluan *</label>
+          <input type="password" id="newPassword" required placeholder="Min 6 aksara" />
+        </div>
+        <div class="form-col">
+          <label>Status</label>
+          <select id="newStatus">
+            <option>Aktif</option>
+            <option>Tidak Aktif</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:8px;">
+        <button type="submit" class="btn-save">💾 Simpan</button>
+        <button type="button" class="btn-cancel" onclick="closeModal()">Batal</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+// Data pengguna (demo)
+let USERS = [
+  { id:1,  name:'Ahmad Faizal bin Hamdan',   username:'admin',     role:'Pentadbir', email:'afaizal@kktemerloh.edu.my',   created:'01 Jan 2024', status:'Aktif' },
+  { id:2,  name:'Siti Rahimah binti Kassim', username:'srahimah',  role:'Staf PSH',  email:'srahimah@kktemerloh.edu.my',  created:'01 Jan 2024', status:'Aktif' },
+  { id:3,  name:'Ahmad Zulkifli bin Nor',    username:'azulkifli', role:'Pensyarah', email:'azulkifli@kktemerloh.edu.my', created:'15 Jan 2024', status:'Aktif' },
+  { id:4,  name:'Norhayati binti Daud',      username:'nhayati',   role:'Staf PSH',  email:'nhayati@kktemerloh.edu.my',   created:'02 Feb 2024', status:'Aktif' },
+  { id:5,  name:'Mohd Rozi bin Ismail',      username:'mrozi',     role:'Pensyarah', email:'mrozi@kktemerloh.edu.my',     created:'10 Feb 2024', status:'Aktif' },
+  { id:6,  name:'Faizah binti Sulaiman',     username:'fsulaiman', role:'Pensyarah', email:'fsulaiman@kktemerloh.edu.my', created:'01 Mac 2024', status:'Aktif' },
+  { id:7,  name:'Halim bin Bakar',           username:'hbakar',    role:'Staf PSH',  email:'hbakar@kktemerloh.edu.my',    created:'15 Mac 2024', status:'Tidak Aktif' },
+  { id:8,  name:'Zaharah binti Musa',        username:'zmusa',     role:'Pensyarah', email:'zmusa@kktemerloh.edu.my',     created:'01 Apr 2024', status:'Aktif' },
+  { id:9,  name:'Nik Azrul bin Nik Hassan',  username:'nazrul',    role:'Staf PSH',  email:'nazrul@kktemerloh.edu.my',    created:'01 Mei 2024', status:'Aktif' },
+  { id:10, name:'Rosmah binti Abdullah',     username:'rabdullah', role:'Staf PSH',  email:'rabdullah@kktemerloh.edu.my', created:'01 Jun 2024', status:'Aktif' },
+  { id:11, name:'Shahril bin Idris',         username:'sidris',    role:'Pensyarah', email:'sidris@kktemerloh.edu.my',    created:'01 Jul 2024', status:'Aktif' },
+  { id:12, name:'Nurul Izzah binti Ramli',   username:'admin2',    role:'Pentadbir', email:'nizzah@kktemerloh.edu.my',    created:'01 Ogs 2024', status:'Aktif' },
+];
+
+function roleClass(role) {
+  if (role === 'Pentadbir') return 'badge-danger';
+  if (role === 'Staf PSH')  return 'badge-info';
+  return 'badge-muted';
+}
+
+function renderTable(list) {
+  const tbody = document.getElementById('usersBody');
+  tbody.innerHTML = list.map((u, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td><strong>${u.name}</strong></td>
+      <td><code style="font-size:12px; color:#1a5276;">${u.username}</code></td>
+      <td><span class="badge ${roleClass(u.role)}">${u.role}</span></td>
+      <td style="font-size:12.5px;">${u.email}</td>
+      <td style="font-size:12px; color:#7f8c8d;">${u.created}</td>
+      <td><span class="badge ${u.status === 'Aktif' ? 'badge-success' : 'badge-muted'}">${u.status}</span></td>
+      <td style="display:flex; gap:8px;">
+        <a href="#" onclick="toggleStatus(${u.id})" style="color:#f39c12; font-size:12px; font-weight:600;">${u.status === 'Aktif' ? 'Nyah-aktif' : 'Aktifkan'}</a>
+        <a href="#" onclick="deleteUser(${u.id})" style="color:#e74c3c; font-size:12px; font-weight:600;">Padam</a>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function filterTable() {
+  const q    = document.getElementById('searchInput').value.toLowerCase();
+  const role = document.getElementById('filterRole').value;
+  const list = USERS.filter(u => {
+    const matchQ    = u.name.toLowerCase().includes(q) || u.username.toLowerCase().includes(q);
+    const matchRole = !role || u.role === role;
+    return matchQ && matchRole;
+  });
+  renderTable(list);
+}
+
+function openModal()  { document.getElementById('modalOverlay').classList.add('open'); }
+function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+
+function addUser(e) {
+  e.preventDefault();
+  const newUser = {
+    id:       USERS.length + 1,
+    name:     document.getElementById('newName').value,
+    username: document.getElementById('newUsername').value,
+    role:     document.getElementById('newRole').value,
+    email:    document.getElementById('newEmail').value || '-',
+    created:  new Date().toLocaleDateString('ms-MY', { day:'2-digit', month:'short', year:'numeric' }),
+    status:   document.getElementById('newStatus').value,
+  };
+  USERS.push(newUser);
+  renderTable(USERS);
+  closeModal();
+  e.target.reset();
+  showToast(`Pengguna "${newUser.name}" berjaya ditambah!`, 'success');
+}
+
+function toggleStatus(id) {
+  const u = USERS.find(x => x.id === id);
+  if (u) {
+    u.status = u.status === 'Aktif' ? 'Tidak Aktif' : 'Aktif';
+    filterTable();
+  }
+}
+
+function deleteUser(id) {
+  const u = USERS.find(x => x.id === id);
+  if (u && confirm(`Padam pengguna "${u.name}"?`)) {
+    USERS = USERS.filter(x => x.id !== id);
+    filterTable();
+    showToast(`Pengguna "${u.name}" telah dipadam.`, 'warning');
+  }
+}
+
+// ============================================================
+// TOAST NOTIFICATION (users.html standalone copy)
+// ============================================================
+function showToast(message, type = 'info', duration = 3500) {
+  const container = document.getElementById('toastContainer');
+  if (!container) return;
+  const icons = { success: '✅', error: '❌', info: 'ℹ️', warning: '⚠️' };
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${type}`;
+  toast.innerHTML = `
+    <span class="toast-icon">${icons[type] || 'ℹ️'}</span>
+    <span class="toast-msg">${message}</span>
+    <button class="toast-close" onclick="this.parentElement.remove()">✕</button>
+  `;
+  container.appendChild(toast);
+  requestAnimationFrame(() => toast.classList.add('toast-show'));
+  setTimeout(() => {
+    toast.classList.remove('toast-show');
+    toast.addEventListener('transitionend', () => toast.remove(), { once: true });
+  }, duration);
+}
+
+// Muat data
+renderTable(USERS);
+</script>
+</body>
+</html>
