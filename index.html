@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Unit PSH KK Temerloh</title>
+  <meta name="description" content="Sistem Pengurusan Unit Pembelajaran Sepanjang Hayat (PSH), Kolej Komuniti Temerloh" />
+  <meta name="theme-color" content="#1a5276" />
+  <!-- Favicon SVG -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>" />
+  <link rel="stylesheet" href="css/style.css" />
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- Sidebar Overlay (mobile) -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- Toast Container -->
+<div id="toastContainer" class="toast-container"></div>
+
+<div class="app-wrapper">
+
+  <!-- ====== SIDEBAR ====== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="logo-icon">🎓</div>
+      <div class="brand-text">
+        <h2>Unit PSH</h2>
+        <span>KK Temerloh</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">UTAMA</div>
+
+      <div class="nav-item active" data-page="dashboard">
+        <span class="nav-icon">🏠</span>
+        <span>Dashboard</span>
+      </div>
+
+      <div class="nav-section-title">PENGURUSAN</div>
+
+      <div class="nav-item" data-page="pelajar">
+        <span class="nav-icon">👨‍🎓</span>
+        <span>Pelajar</span>
+      </div>
+
+      <div class="nav-item" data-page="kursus">
+        <span class="nav-icon">📚</span>
+        <span>Kursus & Program</span>
+      </div>
+
+      <div class="nav-item" data-page="pendaftaran">
+        <span class="nav-icon">📝</span>
+        <span>Pendaftaran</span>
+      </div>
+
+      <div class="nav-item" data-page="bayaran">
+        <span class="nav-icon">💰</span>
+        <span>Bayaran & Yuran</span>
+      </div>
+
+      <div class="nav-section-title">JADUAL & LAPORAN</div>
+
+      <div class="nav-item" data-page="jadual">
+        <span class="nav-icon">📅</span>
+        <span>Jadual Kelas</span>
+      </div>
+
+      <div class="nav-item" data-page="laporan">
+        <span class="nav-icon">📊</span>
+        <span>Laporan & Analitik</span>
+      </div>
+
+      <div class="nav-section-title">SISTEM</div>
+
+      <div class="nav-item" data-page="pengguna" onclick="window.location.href='pages/users.html'">
+        <span class="nav-icon">👤</span>
+        <span>Pengurusan Pengguna</span>
+      </div>
+
+      <div class="nav-item" data-page="tetapan">
+        <span class="nav-icon">⚙️</span>
+        <span>Tetapan</span>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      v1.0.0 &copy; 2024 PSH KKT
+    </div>
+  </aside>
+
+  <!-- ====== MAIN CONTENT ====== -->
+  <div class="main-content">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="btn-hamburger" id="btnHamburger" title="Buka/Tutup Sidebar" aria-label="Toggle Sidebar">
+          <span></span><span></span><span></span>
+        </button>
+        <div>
+          <h1 id="pageTitle">Dashboard Utama</h1>
+          <div class="breadcrumb" id="breadcrumb">
+            <a onclick="showPage('dashboard')">🏠 Dashboard</a>
+          </div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn-dark-mode" id="btnDarkMode" title="Tukar Mod Gelap/Cerah">🌙</button>
+        <div class="btn-icon" title="Notifikasi">
+          🔔
+          <span class="badge-notif">3</span>
+        </div>
+        <div class="btn-icon" title="Mesej">📧</div>
+        <div class="user-info" id="userInfo">
+          <div class="user-avatar" id="userAvatar">A</div>
+          <div>
+            <div class="user-name" id="userName">Ahmad Faizal</div>
+            <div class="user-role" id="userRole">Pentadbir</div>
+          </div>
+        </div>
+        <div class="btn-icon" title="Log Keluar" id="btnLogout">🚪</div>
+      </div>
+    </header>
+
+    <!-- PAGE CONTENT -->
+    <main class="page-content" id="pageContent">
+
+      <!-- ====== HALAMAN: DASHBOARD ====== -->
+      <div id="page-dashboard">
+
+        <!-- KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card blue">
+            <div class="kpi-icon">👨‍🎓</div>
+            <div class="kpi-info">
+              <div class="kpi-label">Pelajar Aktif</div>
+              <div class="kpi-value" data-target="342">0</div>
+              <div class="kpi-change">▲ +18 bulan ini</div>
+            </div>
+          </div>
+          <div class="kpi-card green">
+            <div class="kpi-icon">📚</div>
+            <div class="kpi-info">
+              <div class="kpi-label">Kursus Berjalan</div>
+              <div class="kpi-value" data-target="24">0</div>
+              <div class="kpi-change">▲ +2 kursus baru</div>
+            </div>
+          </div>
+          <div class="kpi-card orange">
+            <div class="kpi-icon">📝</div>
+            <div class="kpi-info">
+              <div class="kpi-label">Pendaftaran Bulan Ini</div>
+              <div class="kpi-value" data-target="57">0</div>
+              <div class="kpi-change">▲ +12 dari bulan lalu</div>
+            </div>
+          </div>
+          <div class="kpi-card red">
+            <div class="kpi-icon">💰</div>
+            <div class="kpi-info">
+              <div class="kpi-label">Kutipan Yuran (RM)</div>
+              <div class="kpi-value" data-target="12450" data-format="currency">0</div>
+              <div class="kpi-change down">▼ Belum bayar: 23</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Graf & Senarai -->
+        <div class="content-grid">
+
+          <!-- Carta Enrolmen Bulanan -->
+          <div class="card">
+            <div class="card-header">
+              <h3>📈 Enrolmen Pelajar (2024)</h3>
+              <span class="card-action">Lihat Laporan Penuh</span>
+            </div>
+            <div class="card-body">
+              <div class="chart-container">
+                <canvas id="chartEnrolmen"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Program Popular -->
+          <div class="card">
+            <div class="card-header">
+              <h3>🥧 Program Popular</h3>
+              <span class="card-action">Semua Program</span>
+            </div>
+            <div class="card-body">
+              <div class="chart-container">
+                <canvas id="chartProgram"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Jadual Terkini & Pautan Pantas -->
+        <div class="content-grid">
+
+          <!-- Pelajar Baru Didaftar -->
+          <div class="card">
+            <div class="card-header">
+              <h3>🆕 Pendaftaran Terkini</h3>
+              <span class="card-action" onclick="showPage('pelajar')">Lihat Semua</span>
+            </div>
+            <div class="card-body" style="padding:0">
+              <div class="table-wrapper">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Nama Pelajar</th>
+                      <th>Program</th>
+                      <th>Tarikh Daftar</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Nurul Ain binti Hamid</td>
+                      <td>Jahitan Fesyen</td>
+                      <td>28 Nov 2024</td>
+                      <td><span class="badge badge-success">Aktif</span></td>
+                    </tr>
+                    <tr>
+                      <td>Mohd Hafiz bin Alias</td>
+                      <td>Masakan & Pastri</td>
+                      <td>27 Nov 2024</td>
+                      <td><span class="badge badge-warning">Belum Bayar</span></td>
+                    </tr>
+                    <tr>
+                      <td>Siti Hajar binti Osman</td>
+                      <td>ICT Asas</td>
+                      <td>26 Nov 2024</td>
+                      <td><span class="badge badge-success">Aktif</span></td>
+                    </tr>
+                    <tr>
+                      <td>Ahmad Zulkifli bin Nor</td>
+                      <td>Keusahawanan</td>
+                      <td>25 Nov 2024</td>
+                      <td><span class="badge badge-info">Menunggu</span></td>
+                    </tr>
+                    <tr>
+                      <td>Farah Diana binti Razi</td>
+                      <td>Kecantikan &amp; Spa</td>
+                      <td>24 Nov 2024</td>
+                      <td><span class="badge badge-success">Aktif</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pautan Pantas & Kelas Hari Ini -->
+          <div style="display:flex; flex-direction:column; gap:20px;">
+            <!-- Kelas Hari Ini -->
+            <div class="card">
+              <div class="card-header">
+                <h3>📅 Kelas Hari Ini</h3>
+                <span class="card-action" onclick="showPage('jadual')">Jadual Penuh</span>
+              </div>
+              <div class="card-body">
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                  <div style="display:flex; align-items:center; gap:12px; padding:10px; background:#f7fafc; border-radius:8px; border-left:3px solid #2980b9;">
+                    <span style="font-size:22px;">✂️</span>
+                    <div>
+                      <div style="font-weight:600; font-size:13px;">Jahitan Fesyen — Kelas A</div>
+                      <div style="font-size:12px; color:#7f8c8d;">8:00am – 10:00am | Bilik 102</div>
+                    </div>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:12px; padding:10px; background:#f7fafc; border-radius:8px; border-left:3px solid #27ae60;">
+                    <span style="font-size:22px;">🍳</span>
+                    <div>
+                      <div style="font-weight:600; font-size:13px;">Masakan & Pastri — Kelas B</div>
+                      <div style="font-size:12px; color:#7f8c8d;">10:00am – 12:00pm | Dapur Latihan</div>
+                    </div>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:12px; padding:10px; background:#f7fafc; border-radius:8px; border-left:3px solid #f39c12;">
+                    <span style="font-size:22px;">💻</span>
+                    <div>
+                      <div style="font-weight:600; font-size:13px;">ICT Asas — Kelas C</div>
+                      <div style="font-size:12px; color:#7f8c8d;">2:00pm – 4:00pm | Lab Komputer</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pautan Pantas -->
+            <div class="card">
+              <div class="card-header">
+                <h3>⚡ Pautan Pantas</h3>
+              </div>
+              <div class="card-body">
+                <div class="quick-links">
+                  <div class="quick-link-btn" onclick="showPage('pendaftaran')">
+                    <span>📝</span> Daftar Pelajar
+                  </div>
+                  <div class="quick-link-btn" onclick="showPage('kursus')">
+                    <span>📚</span> Tambah Kursus
+                  </div>
+                  <div class="quick-link-btn" onclick="showPage('bayaran')">
+                    <span>💰</span> Rekod Bayaran
+                  </div>
+                  <div class="quick-link-btn" onclick="showPage('laporan')">
+                    <span>📊</span> Jana Laporan
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Carta Kehadiran -->
+        <div class="card" style="margin-bottom:0">
+          <div class="card-header">
+            <h3>📊 Kadar Kehadiran Mengikut Program (Nov 2024)</h3>
+            <span class="card-action">Laporan Kehadiran</span>
+          </div>
+          <div class="card-body">
+            <div class="chart-container" style="height:220px;">
+              <canvas id="chartKehadiran"></canvas>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- end page-dashboard -->
+
+
+      <!-- ====== HALAMAN: PELAJAR ====== -->
+      <div id="page-pelajar" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <h3>👨‍🎓 Senarai Pelajar</h3>
+            <button class="btn-primary" onclick="showToast('Borang pendaftaran pelajar baru akan dibina dalam Fasa 2.', 'info')">+ Daftar Pelajar Baru</button>
+          </div>
+          <div class="card-body" style="padding:0">
+            <div style="padding:16px 22px; background:#fafbfc; border-bottom:1px solid #e0e6ed; display:flex; gap:12px; flex-wrap:wrap;">
+              <input type="text" id="pelajarSearch" placeholder="🔍  Cari nama / no. IC / program..." oninput="filterPelajar()" style="flex:1; min-width:200px; padding:9px 14px; border:1.5px solid #e0e6ed; border-radius:8px; font-size:13.5px;" />
+              <select id="pelajarFilterStatus" onchange="filterPelajar()" style="padding:9px 14px; border:1.5px solid #e0e6ed; border-radius:8px; font-size:13.5px; color:#566573;">
+                <option value="">Semua Status</option>
+                <option value="Aktif">Aktif</option>
+                <option value="Belum Bayar">Belum Bayar</option>
+                <option value="Menunggu">Menunggu</option>
+                <option value="Tangguh">Tangguh</option>
+              </select>
+              <select id="pelajarFilterProgram" onchange="filterPelajar()" style="padding:9px 14px; border:1.5px solid #e0e6ed; border-radius:8px; font-size:13.5px; color:#566573;">
+                <option value="">Semua Program</option>
+                <option value="Jahitan Fesyen">Jahitan Fesyen</option>
+                <option value="Masakan & Pastri">Masakan &amp; Pastri</option>
+                <option value="ICT Asas">ICT Asas</option>
+                <option value="Keusahawanan">Keusahawanan</option>
+                <option value="Kecantikan & Spa">Kecantikan &amp; Spa</option>
+              </select>
+            </div>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Nama Penuh</th>
+                    <th>No. IC</th>
+                    <th>Program</th>
+                    <th>No. Tel</th>
+                    <th>Tarikh Daftar</th>
+                    <th>Status</th>
+                    <th>Tindakan</th>
+                  </tr>
+                </thead>
+                <tbody id="pelajarBody">
+                  <tr>
+                    <td>1</td>
+                    <td>Nurul Ain binti Hamid</td>
+                    <td>900214-11-5678</td>
+                    <td>Jahitan Fesyen</td>
+                    <td>019-3456789</td>
+                    <td>28 Nov 2024</td>
+                    <td><span class="badge badge-success">Aktif</span></td>
+                    <td><a href="#" style="color:#2980b9; font-size:12px; font-weight:600;">Lihat</a></td>
+                  </tr>
+                  <tr>
+                    <td>2</td>
+                    <td>Mohd Hafiz bin Alias</td>
+                    <td>880506-06-1234</td>
+                    <td>Masakan & Pastri</td>
+                    <td>013-7891234</td>
+                    <td>27 Nov 2024</td>
+                    <td><span class="badge badge-warning">Belum Bayar</span></td>
+                    <td><a href="#" style="color:#2980b9; font-size:12px; font-weight:600;">Lihat</a></td>
+                  </tr>
+                  <tr>
+                    <td>3</td>
+                    <td>Siti Hajar binti Osman</td>
+                    <td>950823-12-9012</td>
+                    <td>ICT Asas</td>
+                    <td>011-2345678</td>
+                    <td>26 Nov 2024</td>
+                    <td><span class="badge badge-success">Aktif</span></td>
+                    <td><a href="#" style="color:#2980b9; font-size:12px; font-weight:600;">Lihat</a></td>
+                  </tr>
+                  <tr>
+                    <td>4</td>
+                    <td>Ahmad Zulkifli bin Nor</td>
+                    <td>920314-08-3456</td>
+                    <td>Keusahawanan</td>
+                    <td>017-5678901</td>
+                    <td>25 Nov 2024</td>
+                    <td><span class="badge badge-info">Menunggu</span></td>
+                    <td><a href="#" style="color:#2980b9; font-size:12px; font-weight:600;">Lihat</a></td>
+                  </tr>
+                  <tr>
+                    <td>5</td>
+                    <td>Farah Diana binti Razi</td>
+                    <td>991205-14-7890</td>
+                    <td>Kecantikan & Spa</td>
+                    <td>012-9012345</td>
+                    <td>24 Nov 2024</td>
+                    <td><span class="badge badge-success">Aktif</span></td>
+                    <td><a href="#" style="color:#2980b9; font-size:12px; font-weight:600;">Lihat</a></td>
+                  </tr>
+                  <tr>
+                    <td>6</td>
+                    <td>Norzalina binti Yusuf</td>
+                    <td>870912-05-2345</td>
+                    <td>Jahitan Fesyen</td>
+                    <td>016-3456780</td>
+                    <td>20 Nov 2024</td>
+                    <td><span class="badge badge-muted">Tangguh</span></td>
+                    <td><a href="#" style="color:#2980b9; font-size:12px; font-weight:600;">Lihat</a></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div style="padding:14px 22px; display:flex; justify-content:space-between; align-items:center; font-size:13px; color:#7f8c8d; border-top:1px solid #e0e6ed; flex-wrap:wrap; gap:8px;">
+              <span id="pelajarCount">Menunjukkan 1–6 daripada 342 rekod</span>
+              <div id="pelajarPagination" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+            </div>
+          </div>
+        </div>
+      </div><!-- end page-pelajar -->
+
+
+      <!-- ====== HALAMAN: KURSUS ====== -->
+      <div id="page-kursus" style="display:none;">
+        <div class="kpi-grid" style="grid-template-columns: repeat(3,1fr); margin-bottom:24px;">
+          <div class="kpi-card blue">
+            <div class="kpi-icon">📚</div>
+            <div class="kpi-info">
+              <div class="kpi-label">Jumlah Kursus</div>
+              <div class="kpi-value">24</div>
+              <div class="kpi-change">8 kategori</div>
+            </div>
+          </div>
+          <div class="kpi-card green">
+            <div class="kpi-icon">✅</div>
+            <div class="kpi-info">
+              <div class="kpi-label">Kursus Aktif</div>
+              <div class="kpi-value">18</div>
+              <div class="kpi-change">▲ Sedang berjalan</div>
+            </div>
+          </div>
+          <div class="kpi-card orange">
+            <div class="kpi-icon">🕐</div>
+            <div class="kpi-info">
+              <div class="kpi-label">Akan Datang</div>
+              <div class="kpi-value">6</div>
+              <div class="kpi-change">Januari 2025</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3>📚 Senarai Kursus & Program</h3>
+            <button class="btn-primary" onclick="showToast('Borang tambah kursus baru akan dibina dalam Fasa 2.', 'info')">+ Tambah Kursus</button>
+          </div>
+          <div class="card-body" style="padding:0">
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nama Kursus</th>
+                    <th>Kategori</th>
+                    <th>Tempoh</th>
+                    <th>Yuran (RM)</th>
+                    <th>Kapasiti</th>
+                    <th>Daftar</th>
+                    <th>Status</th>
+                    <th>Tindakan</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Jahitan Fesyen</strong></td>
+                    <td>Kemahiran Vokasional</td>
+                    <td>3 bulan</td>
+                    <td>150.00</td>
+                    <td>30</td>
+                    <td>28</td>
+                    <td><span class="badge badge-warning">Hampir Penuh</span></td>
+                    <td><a href="#" style="color:#2980b9; font-size:12px; font-weight:600;">Edit</a></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Masakan & Pastri</strong></td>
+                    <td>Kemahiran Vokasional</td>
+                    <td>2 bulan</td>
+                    <td>120.00</td>
+                    <td>25</td>
+                    <td>20</td>
+                    <td><span class="badge badge-success">Aktif</span></td>
+                    <td><a href="#" style="color:#2980b9; font-size:12px; font-weight:600;">Edit</a></td>
+                  </tr>
+                  <tr>
+                    <td><strong>ICT Asas</strong></td>
+                    <td>Teknologi Maklumat</td>
+                    <td>2 bulan</td>
+                    <td>100.00</td>
+                    <td>30</td>
+                    <td>30</td>
+                    <td><span class="badge badge-danger">Penuh</span></td>
+                    <td><a href="#" style="color:#2980b9; font-size:12px; font-weight:600;">Edit</a></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Keusahawanan Asas</strong></td>
+                    <td>Perniagaan</td>
+                    <td>1 bulan</td>
+                    <td>80.00</td>
+                    <td>35</td>
+                    <td>15</td>
+                    <td><span class="badge badge-success">Aktif</span></td>
+                    <td><a href="#" style="color:#2980b9; font-size:12px; font-weight:600;">Edit</a></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Kecantikan & Spa</strong></td>
+                    <td>Kemahiran Vokasional</td>
+                    <td>3 bulan</td>
+                    <td>200.00</td>
+                    <td>20</td>
+                    <td>18</td>
+                    <td><span class="badge badge-warning">Hampir Penuh</span></td>
+                    <td><a href="#" style="color:#2980b9; font-size:12px; font-weight:600;">Edit</a></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Bahasa Inggeris Komunikatif</strong></td>
+                    <td>Bahasa</td>
+                    <td>2 bulan</td>
+                    <td>90.00</td>
+                    <td>25</td>
+                    <td>8</td>
+                    <td><span class="badge badge-info">Akan Datang</span></td>
+                    <td><a href="#" style="color:#2980b9; font-size:12px; font-weight:600;">Edit</a></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div><!-- end page-kursus -->
+
+
+      <!-- ====== HALAMAN: PENDAFTARAN ====== -->
+      <div id="page-pendaftaran" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <h3>📝 Borang Pendaftaran Program</h3>
+          </div>
+          <div class="card-body">
+            <form onsubmit="submitDaftar(event)" style="max-width:700px;">
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:18px;">
+                <div class="form-group-inline">
+                  <label style="font-size:13px; font-weight:600; display:block; margin-bottom:6px;">Nama Penuh *</label>
+                  <input type="text" required placeholder="Nama seperti dalam IC" style="width:100%; padding:10px 13px; border:1.5px solid #e0e6ed; border-radius:8px; font-size:13.5px;" />
+                </div>
+                <div class="form-group-inline">
+                  <label style="font-size:13px; font-weight:600; display:block; margin-bottom:6px;">No. Kad Pengenalan *</label>
+                  <input type="text" required placeholder="000000-00-0000" style="width:100%; padding:10px 13px; border:1.5px solid #e0e6ed; border-radius:8px; font-size:13.5px;" />
+                </div>
+                <div class="form-group-inline">
+                  <label style="font-size:13px; font-weight:600; display:block; margin-bottom:6px;">No. Telefon *</label>
+                  <input type="tel" required placeholder="01X-XXXXXXX" style="width:100%; padding:10px 13px; border:1.5px solid #e0e6ed; border-radius:8px; font-size:13.5px;" />
+                </div>
+                <div class="form-group-inline">
+                  <label style="font-size:13px; font-weight:600; display:block; margin-bottom:6px;">E-mel</label>
+                  <input type="email" placeholder="contoh@email.com" style="width:100%; padding:10px 13px; border:1.5px solid #e0e6ed; border-radius:8px; font-size:13.5px;" />
+                </div>
+                <div class="form-group-inline">
+                  <label style="font-size:13px; font-weight:600; display:block; margin-bottom:6px;">Program Dipilih *</label>
+                  <select required style="width:100%; padding:10px 13px; border:1.5px solid #e0e6ed; border-radius:8px; font-size:13.5px;">
+                    <option value="">-- Pilih Program --</option>
+                    <option>Jahitan Fesyen</option>
+                    <option>Masakan & Pastri</option>
+                    <option>ICT Asas</option>
+                    <option>Keusahawanan Asas</option>
+                    <option>Kecantikan & Spa</option>
+                    <option>Bahasa Inggeris Komunikatif</option>
+                  </select>
+                </div>
+                <div class="form-group-inline">
+                  <label style="font-size:13px; font-weight:600; display:block; margin-bottom:6px;">Jantina *</label>
+                  <select required style="width:100%; padding:10px 13px; border:1.5px solid #e0e6ed; border-radius:8px; font-size:13.5px;">
+                    <option value="">-- Pilih --</option>
+                    <option>Lelaki</option>
+                    <option>Perempuan</option>
+                  </select>
+                </div>
+              </div>
+              <div style="margin-bottom:18px;">
+                <label style="font-size:13px; font-weight:600; display:block; margin-bottom:6px;">Alamat Tempat Tinggal *</label>
+                <textarea required rows="3" placeholder="No. Rumah, Jalan, Kampung, Bandar, Poskod" style="width:100%; padding:10px 13px; border:1.5px solid #e0e6ed; border-radius:8px; font-size:13.5px; resize:vertical;"></textarea>
+              </div>
+              <div style="display:flex; gap:12px;">
+                <button type="submit" style="padding:11px 28px; background:#1a5276; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:700; cursor:pointer;">💾 Simpan Pendaftaran</button>
+                <!-- submitDaftar handled in main.js -->
+                <button type="reset" style="padding:11px 28px; background:#f0f4f8; color:#566573; border:1.5px solid #e0e6ed; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;">🔄 Set Semula</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div><!-- end page-pendaftaran -->
+
+
+      <!-- ====== HALAMAN: BAYARAN ====== -->
+      <div id="page-bayaran" style="display:none;">
+        <div class="kpi-grid" style="grid-template-columns: repeat(3,1fr); margin-bottom:24px;">
+          <div class="kpi-card green">
+            <div class="kpi-icon">✅</div>
+            <div class="kpi-info">
+              <div class="kpi-label">Sudah Bayar</div>
+              <div class="kpi-value">319</div>
+              <div class="kpi-change">RM 12,450 dikutip</div>
+            </div>
+          </div>
+          <div class="kpi-card red">
+            <div class="kpi-icon">⏳</div>
+            <div class="kpi-info">
+              <div class="kpi-label">Belum Bayar</div>
+              <div class="kpi-value">23</div>
+              <div class="kpi-change down">▼ Perlu tindakan</div>
+            </div>
+          </div>
+          <div class="kpi-card orange">
+            <div class="kpi-icon">📋</div>
+            <div class="kpi-info">
+              <div class="kpi-label">Separa Bayar</div>
+              <div class="kpi-value">8</div>
+              <div class="kpi-change">RM 580 baki</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3>💰 Rekod Bayaran Yuran</h3>
+            <button class="btn-primary" onclick="showToast('Rekod bayaran manual akan dibina dalam Fasa 2.', 'info')">+ Rekod Bayaran</button>
+          </div>
+          <div class="card-body" style="padding:0">
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>No. Resit</th>
+                    <th>Nama Pelajar</th>
+                    <th>Program</th>
+                    <th>Jumlah (RM)</th>
+                    <th>Tarikh Bayar</th>
+                    <th>Kaedah</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code style="font-size:12px; color:#1a5276;">#PSH-2024-0057</code></td>
+                    <td>Nurul Ain binti Hamid</td>
+                    <td>Jahitan Fesyen</td>
+                    <td><strong>150.00</strong></td>
+                    <td>28 Nov 2024</td>
+                    <td>Tunai</td>
+                    <td><span class="badge badge-success">Bayar</span></td>
+                  </tr>
+                  <tr>
+                    <td><code style="font-size:12px; color:#1a5276;">#PSH-2024-0056</code></td>
+                    <td>Mohd Hafiz bin Alias</td>
+                    <td>Masakan & Pastri</td>
+                    <td><strong>120.00</strong></td>
+                    <td>—</td>
+                    <td>—</td>
+                    <td><span class="badge badge-danger">Belum Bayar</span></td>
+                  </tr>
+                  <tr>
+                    <td><code style="font-size:12px; color:#1a5276;">#PSH-2024-0055</code></td>
+                    <td>Siti Hajar binti Osman</td>
+                    <td>ICT Asas</td>
+                    <td><strong>100.00</strong></td>
+                    <td>26 Nov 2024</td>
+                    <td>Online Transfer</td>
+                    <td><span class="badge badge-success">Bayar</span></td>
+                  </tr>
+                  <tr>
+                    <td><code style="font-size:12px; color:#1a5276;">#PSH-2024-0054</code></td>
+                    <td>Farah Diana binti Razi</td>
+                    <td>Kecantikan & Spa</td>
+                    <td><strong>100.00</strong></td>
+                    <td>24 Nov 2024</td>
+                    <td>Tunai</td>
+                    <td><span class="badge badge-warning">Separa (100/200)</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div><!-- end page-bayaran -->
+
+
+      <!-- ====== HALAMAN: JADUAL ====== -->
+      <div id="page-jadual" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <h3>📅 Jadual Kelas — Disember 2024</h3>
+            <button class="btn-primary" onclick="showToast('Tambah jadual kelas akan dibina dalam Fasa 2.', 'info')">+ Tambah Jadual</button>
+          </div>
+          <div class="card-body">
+            <div style="display:grid; grid-template-columns: repeat(5,1fr); gap:12px; margin-bottom:20px; text-align:center;">
+              <div style="padding:12px; background:#f7fafc; border-radius:10px; border:1px solid #e0e6ed;">
+                <div style="font-weight:700; color:#1a5276; font-size:15px;">Isnin</div>
+                <div style="margin-top:8px; display:flex; flex-direction:column; gap:6px;">
+                  <div style="background:rgba(41,128,185,0.1); border-left:3px solid #2980b9; padding:6px 8px; border-radius:5px; font-size:12px; text-align:left;">
+                    <strong>8am–10am</strong><br/>Jahitan A<br/><span style="color:#7f8c8d;">Bilik 102</span>
+                  </div>
+                  <div style="background:rgba(39,174,96,0.1); border-left:3px solid #27ae60; padding:6px 8px; border-radius:5px; font-size:12px; text-align:left;">
+                    <strong>2pm–4pm</strong><br/>ICT Asas C<br/><span style="color:#7f8c8d;">Lab Komputer</span>
+                  </div>
+                </div>
+              </div>
+              <div style="padding:12px; background:#f7fafc; border-radius:10px; border:1px solid #e0e6ed;">
+                <div style="font-weight:700; color:#1a5276; font-size:15px;">Selasa</div>
+                <div style="margin-top:8px; display:flex; flex-direction:column; gap:6px;">
+                  <div style="background:rgba(243,156,18,0.1); border-left:3px solid #f39c12; padding:6px 8px; border-radius:5px; font-size:12px; text-align:left;">
+                    <strong>10am–12pm</strong><br/>Masakan B<br/><span style="color:#7f8c8d;">Dapur Latihan</span>
+                  </div>
+                </div>
+              </div>
+              <div style="padding:12px; background:#f7fafc; border-radius:10px; border:1px solid #e0e6ed;">
+                <div style="font-weight:700; color:#1a5276; font-size:15px;">Rabu</div>
+                <div style="margin-top:8px; display:flex; flex-direction:column; gap:6px;">
+                  <div style="background:rgba(41,128,185,0.1); border-left:3px solid #2980b9; padding:6px 8px; border-radius:5px; font-size:12px; text-align:left;">
+                    <strong>8am–10am</strong><br/>Jahitan A<br/><span style="color:#7f8c8d;">Bilik 102</span>
+                  </div>
+                  <div style="background:rgba(231,76,60,0.1); border-left:3px solid #e74c3c; padding:6px 8px; border-radius:5px; font-size:12px; text-align:left;">
+                    <strong>2pm–5pm</strong><br/>Kecantikan A<br/><span style="color:#7f8c8d;">Bilik 201</span>
+                  </div>
+                </div>
+              </div>
+              <div style="padding:12px; background:#f7fafc; border-radius:10px; border:1px solid #e0e6ed;">
+                <div style="font-weight:700; color:#1a5276; font-size:15px;">Khamis</div>
+                <div style="margin-top:8px; display:flex; flex-direction:column; gap:6px;">
+                  <div style="background:rgba(39,174,96,0.1); border-left:3px solid #27ae60; padding:6px 8px; border-radius:5px; font-size:12px; text-align:left;">
+                    <strong>10am–12pm</strong><br/>Usahawan D<br/><span style="color:#7f8c8d;">Bilik 103</span>
+                  </div>
+                </div>
+              </div>
+              <div style="padding:12px; background:#f7fafc; border-radius:10px; border:1px solid #e0e6ed;">
+                <div style="font-weight:700; color:#1a5276; font-size:15px;">Jumaat</div>
+                <div style="margin-top:8px; display:flex; flex-direction:column; gap:6px;">
+                  <div style="background:rgba(243,156,18,0.1); border-left:3px solid #f39c12; padding:6px 8px; border-radius:5px; font-size:12px; text-align:left;">
+                    <strong>10am–12pm</strong><br/>Masakan B<br/><span style="color:#7f8c8d;">Dapur Latihan</span>
+                  </div>
+                  <div style="background:rgba(41,128,185,0.1); border-left:3px solid #2980b9; padding:6px 8px; border-radius:5px; font-size:12px; text-align:left;">
+                    <strong>2pm–4pm</strong><br/>ICT Asas C<br/><span style="color:#7f8c8d;">Lab Komputer</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div><!-- end page-jadual -->
+
+
+      <!-- ====== HALAMAN: LAPORAN ====== -->
+      <div id="page-laporan" style="display:none;">
+        <div class="kpi-grid" style="margin-bottom:24px;">
+          <div class="kpi-card blue"><div class="kpi-icon">📈</div><div class="kpi-info"><div class="kpi-label">Jumlah Pelajar 2024</div><div class="kpi-value">342</div><div class="kpi-change">▲ +15% dari 2023</div></div></div>
+          <div class="kpi-card green"><div class="kpi-icon">💰</div><div class="kpi-info"><div class="kpi-label">Kutipan Yuran 2024</div><div class="kpi-value">RM 42,180</div><div class="kpi-change">▲ +8% dari 2023</div></div></div>
+          <div class="kpi-card orange"><div class="kpi-icon">📊</div><div class="kpi-info"><div class="kpi-label">Kadar Kehadiran</div><div class="kpi-value">87%</div><div class="kpi-change">Purata semua kursus</div></div></div>
+          <div class="kpi-card red"><div class="kpi-icon">🎓</div><div class="kpi-info"><div class="kpi-label">Pelajar Tamat 2024</div><div class="kpi-value">198</div><div class="kpi-change">▲ Kadar tamat: 93%</div></div></div>
+        </div>
+        <div class="content-grid">
+          <div class="card">
+            <div class="card-header"><h3>📈 Trend Enrolmen Tahunan</h3></div>
+            <div class="card-body"><div class="chart-container"><canvas id="chartLaporan"></canvas></div></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>📥 Jana Laporan</h3></div>
+            <div class="card-body">
+              <div style="display:flex; flex-direction:column; gap:12px;">
+                <div class="quick-link-btn" onclick="showToast('Fungsi eksport PDF akan dibina dalam Fasa 3.', 'info')">📄 Laporan Enrolmen (PDF)</div>
+                <div class="quick-link-btn" onclick="showToast('Fungsi eksport Excel akan dibina dalam Fasa 3.', 'info')">📊 Statistik Pelajar (Excel)</div>
+                <div class="quick-link-btn" onclick="showToast('Fungsi eksport PDF akan dibina dalam Fasa 3.', 'info')">💰 Laporan Kutipan Yuran (PDF)</div>
+                <div class="quick-link-btn" onclick="showToast('Fungsi eksport Excel akan dibina dalam Fasa 3.', 'info')">📅 Laporan Kehadiran (Excel)</div>
+                <div class="quick-link-btn" onclick="showToast('Fungsi eksport PDF akan dibina dalam Fasa 3.', 'info')">🎓 Senarai Pelajar Tamat (PDF)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div><!-- end page-laporan -->
+
+
+      <!-- ====== HALAMAN: TETAPAN ====== -->
+      <div id="page-tetapan" style="display:none;">
+        <div class="card" style="max-width:600px;">
+          <div class="card-header"><h3>⚙️ Tetapan Profil</h3></div>
+          <div class="card-body">
+            <div style="display:flex; flex-direction:column; gap:16px;">
+              <div>
+                <label style="font-size:13px; font-weight:600; display:block; margin-bottom:6px;">Nama Penuh</label>
+                <input type="text" id="settingName" style="width:100%; padding:10px 13px; border:1.5px solid #e0e6ed; border-radius:8px; font-size:13.5px;" />
+              </div>
+              <div>
+                <label style="font-size:13px; font-weight:600; display:block; margin-bottom:6px;">E-mel</label>
+                <input type="email" placeholder="contoh@kktemerloh.edu.my" style="width:100%; padding:10px 13px; border:1.5px solid #e0e6ed; border-radius:8px; font-size:13.5px;" />
+              </div>
+              <div>
+                <label style="font-size:13px; font-weight:600; display:block; margin-bottom:6px;">Kata Laluan Baharu</label>
+                <input type="password" placeholder="Biarkan kosong jika tidak ingin tukar" style="width:100%; padding:10px 13px; border:1.5px solid #e0e6ed; border-radius:8px; font-size:13.5px;" />
+              </div>
+              <button onclick="saveTetapan()" style="padding:11px 24px; background:#1a5276; color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:700; cursor:pointer; align-self:flex-start;">💾 Simpan Tetapan</button>
+            </div>
+          </div>
+        </div>
+      </div><!-- end page-tetapan -->
+
+    </main><!-- end page-content -->
+  </div><!-- end main-content -->
+</div><!-- end app-wrapper -->
+
+<!-- ====== MODAL CRUD PELAJAR ====== -->
+<div class="modal-pelajar-overlay" id="modalPelajarOverlay">
+  <div class="modal-pelajar">
+    <button class="modal-close-btn" onclick="closePelajarModal()">✕</button>
+    <h3 id="modalPelajarTitle">📋 Maklumat Pelajar</h3>
+    <div class="modal-field-row">
+      <div class="modal-field">
+        <label>Nama Penuh</label>
+        <input type="text" id="mpNama" />
+      </div>
+      <div class="modal-field">
+        <label>No. Kad Pengenalan</label>
+        <input type="text" id="mpIc" />
+      </div>
+      <div class="modal-field">
+        <label>No. Telefon</label>
+        <input type="tel" id="mpTel" />
+      </div>
+      <div class="modal-field">
+        <label>E-mel</label>
+        <input type="email" id="mpEmail" placeholder="contoh@email.com" />
+      </div>
+      <div class="modal-field">
+        <label>Program</label>
+        <select id="mpProgram">
+          <option value="Jahitan Fesyen">Jahitan Fesyen</option>
+          <option value="Masakan & Pastri">Masakan &amp; Pastri</option>
+          <option value="ICT Asas">ICT Asas</option>
+          <option value="Keusahawanan">Keusahawanan</option>
+          <option value="Kecantikan & Spa">Kecantikan &amp; Spa</option>
+          <option value="Bahasa Inggeris Komunikatif">Bahasa Inggeris Komunikatif</option>
+        </select>
+      </div>
+      <div class="modal-field">
+        <label>Status</label>
+        <select id="mpStatus">
+          <option value="Aktif">Aktif</option>
+          <option value="Belum Bayar">Belum Bayar</option>
+          <option value="Menunggu">Menunggu</option>
+          <option value="Tangguh">Tangguh</option>
+          <option value="Tamat">Tamat</option>
+        </select>
+      </div>
+      <div class="modal-field">
+        <label>Tarikh Daftar</label>
+        <input type="text" id="mpTarikh" readonly style="background:var(--bg); cursor:default;" />
+      </div>
+      <div class="modal-field">
+        <label>Jantina</label>
+        <select id="mpJantina">
+          <option value="Lelaki">Lelaki</option>
+          <option value="Perempuan">Perempuan</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="savePelajarModal()">💾 Simpan</button>
+      <button class="btn-danger" id="btnPadam" onclick="padamPelajar()">🗑️ Padam</button>
+      <button class="btn-secondary" onclick="closePelajarModal()">Batal</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/main.js"></script>
+</body>
+</html>
